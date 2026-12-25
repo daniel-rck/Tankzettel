@@ -183,7 +183,7 @@ to the API.
   numerics become `null`.
 
 ```typescript
-export const DEFAULT_MODEL = "gemini-2.5-flash";
+export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 // Verify the current free-tier model id in AI Studio at implementation
 // time; ids rotate faster than this spec. Keep it a settings-overridable
 // constant, never hardcode it at call sites.
@@ -320,7 +320,7 @@ German feature folder names (family convention, cf. Hausverwaltung).
 List rows and review cards use the shared `Card`/`Button`/`Badge`/`EmptyState`
 primitives.
 
-Routing extras (`src/lib/router.tsx`, `src/lib/RouteError.tsx`): a pathless
+Routing extras (`src/lib/router.tsx`, `src/lib/routing/RouteError.tsx`): a pathless
 error boundary inside the shell shows a German "Neu laden" page (typically a
 lazy chunk gone after an update), `*` renders a German 404, and a spinner
 covers the first lazy load. Pages backed by `useLiveQuery` show a spinner
@@ -430,7 +430,7 @@ in `beforeEach`. Required coverage:
 
 | # | Question | Current stance |
 |---|---|---|
-| 1 | Gemini model id | **Decided (2026-06-11):** `gemini-2.5-flash` verified as a stable, free-tier-eligible id in the Gemini API docs; default constant in `src/lib/gemini/model.ts`, user-overridable in settings |
+| 1 | Gemini model id | **Decided (2026-12-25):** `gemini-3.5-flash-lite`, stable and free-tier-eligible, Google's replacement for `gemini-2.5-flash` (shut down 2026-12-01); default constant in `src/lib/gemini/model.ts`, user-overridable in settings |
 | 2 | `keep-photos` setting | **Decided:** ships **hidden/off** in v1 — `src/lib/settings.ts` supports the flag, but no UI and nothing retains the photo after confirm (a photo archive UI is v2) |
 | 3 | Web Share Target ("share photo → Tankzettel") | v2; needs `share_target` manifest entry + SW `fetch` handler enqueueing into `scanQueue` — injectManifest makes this possible, design before building |
 | 4 | Multi-vehicle | out of scope; if it ever comes, add `vehicleId` to `FuelEntry` + a vehicles store and partition the consumption calc |
