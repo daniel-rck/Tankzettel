@@ -24,7 +24,7 @@ import { downloadFile } from "../../lib/utils/download.ts";
 
 const INPUT_CLASS =
   "h-10 w-full rounded-md border border-border bg-surface px-3 text-sm text-fg " +
-  "focus:outline-none focus:ring-2 focus:ring-accent-500";
+  "focus-visible:outline-2 focus-visible:outline-accent-500";
 
 type KeyTestState = "idle" | "testing" | KeyTestResult;
 

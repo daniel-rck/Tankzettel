@@ -9,6 +9,11 @@ import {
   retryJob,
 } from "./processor.ts";
 
+// jsdom's Blob does not survive the structured clone into fake-indexeddb, Node's does.
+// importActual instead of an import: the app's tsconfig has no Node types.
+const { Blob: NodeBlob } = await vi.importActual<{ Blob: typeof Blob }>("node:buffer");
+const photo = new NodeBlob(["fake-jpeg"], { type: "image/jpeg" });
+
 function setOnline(value: boolean): void {
   Object.defineProperty(globalThis.navigator, "onLine", { value, configurable: true });
 }
@@ -17,7 +22,7 @@ async function putJob(overrides: Partial<ScanJob> = {}): Promise<ScanJob> {
   const job: ScanJob = {
     id: crypto.randomUUID(),
     createdAt: Date.now(),
-    image: new Blob(["fake-jpeg"], { type: "image/jpeg" }),
+    image: photo,
     status: "pending",
     attempts: 0,
     lastError: null,

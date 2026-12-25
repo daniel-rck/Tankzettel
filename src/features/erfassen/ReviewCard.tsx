@@ -90,7 +90,7 @@ function Field({
 
 const INPUT_CLASS =
   "h-10 rounded-md border border-border bg-surface px-3 text-sm text-fg " +
-  "focus:outline-none focus:ring-2 focus:ring-accent-500 aria-invalid:border-danger";
+  "focus-visible:outline-2 focus-visible:outline-accent-500 aria-invalid:border-danger";
 const NUMERIC_CLASS = `${INPUT_CLASS} font-mono tabular-nums`;
 
 const INVALID_NUMBER = "Keine gültige Zahl";
@@ -244,7 +244,7 @@ export function ReviewCard({
             onClick={() => setImageExpanded((current) => !current)}
             aria-label={imageExpanded ? "Belegfoto verkleinern" : "Belegfoto vergrößern"}
             aria-expanded={imageExpanded}
-            className={`mb-3 block rounded-md focus:outline-none focus:ring-2 focus:ring-accent-500 ${
+            className={`mb-3 block rounded-md focus-visible:outline-2 focus-visible:outline-accent-500 ${
               imageExpanded ? "cursor-zoom-out" : "cursor-zoom-in"
             }`}
           >

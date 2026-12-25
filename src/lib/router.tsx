@@ -1,16 +1,20 @@
 import { createBrowserRouter } from "react-router-dom";
 import { App } from "../App.tsx";
-import { NotFoundPage, RouteError, RouteFallback } from "./RouteError.tsx";
 import { ROUTES } from "./routes.ts";
+import { NotFound } from "./routing/NotFound.tsx";
+import { RouteError } from "./routing/RouteError.tsx";
+import { RouteFallback } from "./routing/RouteFallback.tsx";
 
 export const router = createBrowserRouter([
   {
-    element: <App />,
-    hydrateFallbackElement: <RouteFallback />,
+    // The root layout route: the shell around every page (src/App.tsx).
+    Component: App,
+    ErrorBoundary: RouteError,
+    HydrateFallback: RouteFallback,
     children: [
       {
         // Pathless boundary inside the shell: errors keep the nav visible.
-        errorElement: <RouteError />,
+        ErrorBoundary: RouteError,
         children: [
           {
             path: ROUTES.erfassen,
@@ -41,7 +45,7 @@ export const router = createBrowserRouter([
               return { Component: EinstellungenPage };
             },
           },
-          { path: "*", element: <NotFoundPage /> },
+          { path: "*", Component: NotFound },
         ],
       },
     ],

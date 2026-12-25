@@ -45,9 +45,10 @@ bun run build       # SPA + PWA
   `?key=`-Query-Param, nie loggen, nie in Fehlermeldungen oder Exporte
   aufnehmen. Key liegt in `localStorage`, Zugriff ausschließlich über
   `src/lib/settings.ts`.
-- **Model-ID** (`gemini-2.5-flash` als Default) ist eine Konstante mit
-  Settings-Override — beim Implementieren die aktuell gültige
-  Free-Tier-ID in AI Studio verifizieren, nicht blind übernehmen.
+- **Model-ID** (`gemini-3.5-flash-lite` als Default, `src/lib/gemini/model.ts`)
+  ist eine Konstante mit Settings-Override. Google schaltet Modelle ab: vor
+  einem Wechsel die gültige Free-Tier-ID unter
+  `aistudio.google.com/docs/deprecations` und `/pricing` prüfen.
 - **Jeder Scan läuft durch die `scanQueue`** (auch online): ein Codepfad,
   sequenzielle Verarbeitung, Backoff bei 429/5xx — Details in Spec §5.
 - **Offline-first ernst nehmen**: ohne Key und ohne Netz bleibt alles außer
@@ -58,4 +59,12 @@ bun run build       # SPA + PWA
 - **Charts mit chart.js** (per `bun add`), nicht recharts; Farben aus den
   Theme-Variablen, damit Dark Mode funktioniert.
 - Keine Requests außer an `generativelanguage.googleapis.com`, und auch
-  dorthin nur bei expliziter Extraktion.
+  dorthin nur bei expliziter Extraktion. Die CSP in `public/_headers` erlaubt
+  genau diesen Host; kein Inline-`<script>` in `index.html`.
+- **`theme_color` ist `#696500`** (accent-600 zum Hue 110) in `vite.config.ts`
+  und `index.html` — zusammen mit `--accent-h` ändern.
+- **Updates warten auf den Nutzer**: `src/sw/index.ts` ruft nur
+  `registerAppShell()`, `<UpdatePrompt />` in `src/main.tsx` bietet „Neu laden“
+  an. Kein eigenes `skipWaiting()`.
+- **web-base ist vollständig übernommen** (0.6.0): die CI fährt `web-base-check`
+  mit `strict: true`. Wer eine *owned* Datei anfasst, bricht sie.

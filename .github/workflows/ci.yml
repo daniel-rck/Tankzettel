@@ -16,11 +16,16 @@ jobs:
   # lint (oxlint + oxfmt) → typecheck (App + SW + Worker) → test (Vitest) → build (SPA + PWA).
   # The Worker deploy is handled by Cloudflare Workers Builds (Git integration).
   ci:
-    uses: daniel-rck/web-base/.github/workflows/web-app-ci.yml@main
+    uses: daniel-rck/web-base/.github/workflows/web-app-ci.yml@v0.6.0
 
   # Fails the build when an owned web-base building block has drifted from the
-  # base. Scaffold seams (theme.css accent, db schema, routes, worker handlers)
-  # are ignored. Pinned to @main rather than a version tag: web-base has no
-  # tag for 0.5.0 (webBase.version) yet; swap `@main` for `@v0.5.0` then.
+  # base or a block is only partly adopted (strict: the app is on the full
+  # core). Scaffold seams (theme.css, db schema, routes, worker handlers) are
+  # ignored. The CLI runs at the version stamped in package.json
+  # (webBase.version); the `@` tag only selects the workflow. Dependabot bumps
+  # both refs (.github/dependabot.yml). No `pins: true`: several dependencies
+  # are ahead of the 0.6.0 pin table.
   web-base-check:
-    uses: daniel-rck/web-base/.github/workflows/web-base-check.yml@main
+    uses: daniel-rck/web-base/.github/workflows/web-base-check.yml@v0.6.0
+    with:
+      strict: true

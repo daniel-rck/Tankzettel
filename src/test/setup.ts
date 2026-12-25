@@ -1,25 +1,31 @@
+// Shared test setup, loaded through `setupFiles` in vitest.config.ts.
+// BroadcastChannel needs no polyfill: Node's built-in one delivers between
+// instances, so notifyMutation → useLiveQuery works as in the browser.
+// oxlint-disable-next-line import/no-unassigned-import -- installs indexedDB, IDBKeyRange & co. as globals
 import "fake-indexeddb/auto";
+// oxlint-disable-next-line import/no-unassigned-import -- registers the jest-dom matchers (and their types) on vitest's expect
+import "@testing-library/jest-dom/vitest";
+import { cleanup } from "@testing-library/react";
+import { afterEach } from "vitest";
 
-// Node has no localStorage by default — minimal shim for settings.ts.
-if (typeof globalThis.localStorage === "undefined") {
-  const store = new Map<string, string>();
-  const shim: Storage = {
-    get length() {
-      return store.size;
-    },
-    clear: () => store.clear(),
-    getItem: (key) => store.get(key) ?? null,
-    key: (index) => Array.from(store.keys())[index] ?? null,
-    removeItem: (key) => {
-      store.delete(key);
-    },
-    setItem: (key, value) => {
-      store.set(key, String(value));
-    },
-  };
-  Object.defineProperty(globalThis, "localStorage", { value: shim, configurable: true });
-}
+// Testing Library only unmounts after each test by itself when `afterEach` is
+// a global (vitest's `globals: true`); without this, trees leak between tests.
+afterEach(() => {
+  cleanup();
+});
 
-if (typeof globalThis.navigator === "undefined") {
-  Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true });
+// jsdom has no matchMedia, which the theme and install-prompt hooks call.
+// Every query reports "no match"; override per test with
+// `vi.spyOn(window, "matchMedia").mockReturnValue(…)`.
+if (typeof window.matchMedia !== "function") {
+  window.matchMedia = (query: string): MediaQueryList => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  });
 }
