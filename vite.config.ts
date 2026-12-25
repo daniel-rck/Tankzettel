@@ -13,16 +13,18 @@ export default defineConfig({
       filename: "index.ts",
       injectRegister: "auto",
       injectManifest: {
-        globPatterns: ["**/*.{js,css,html,svg,png,ico,webp,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,ico,webp,woff2,webmanifest}"],
       },
-      registerType: "autoUpdate",
+      // A new version waits for the user's go (UpdatePrompt); see src/sw/base.ts.
+      registerType: "prompt",
       devOptions: { enabled: false, type: "module" },
       manifest: {
         name: "Tankzettel",
         short_name: "Tankzettel",
         lang: "de",
         description: "Tankbelege erfassen und auswerten — lokal, ohne Konto",
-        theme_color: "#ffffff",
+        // accent-600 of hue 110, as hex (table in web-base 04-layout-system.md)
+        theme_color: "#696500",
         background_color: "#ffffff",
         display: "standalone",
         start_url: "/",

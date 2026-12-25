@@ -9,6 +9,10 @@ import {
   retryJob,
 } from "./processor.ts";
 
+// jsdom's Blob does not survive the structured clone into fake-indexeddb; the one of
+// Node's Response does.
+const photo = await new Response("fake-jpeg", { headers: { "content-type": "image/jpeg" } }).blob();
+
 function setOnline(value: boolean): void {
   Object.defineProperty(globalThis.navigator, "onLine", { value, configurable: true });
 }
@@ -17,7 +21,7 @@ async function putJob(overrides: Partial<ScanJob> = {}): Promise<ScanJob> {
   const job: ScanJob = {
     id: crypto.randomUUID(),
     createdAt: Date.now(),
-    image: new Blob(["fake-jpeg"], { type: "image/jpeg" }),
+    image: photo,
     status: "pending",
     attempts: 0,
     lastError: null,
