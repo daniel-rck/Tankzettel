@@ -9,9 +9,10 @@ import {
   retryJob,
 } from "./processor.ts";
 
-// jsdom's Blob does not survive the structured clone into fake-indexeddb; the one of
-// Node's Response does.
-const photo = await new Response("fake-jpeg", { headers: { "content-type": "image/jpeg" } }).blob();
+// jsdom's Blob does not survive the structured clone into fake-indexeddb, Node's does.
+// importActual instead of an import: the app's tsconfig has no Node types.
+const { Blob: NodeBlob } = await vi.importActual<{ Blob: typeof Blob }>("node:buffer");
+const photo = new NodeBlob(["fake-jpeg"], { type: "image/jpeg" });
 
 function setOnline(value: boolean): void {
   Object.defineProperty(globalThis.navigator, "onLine", { value, configurable: true });
