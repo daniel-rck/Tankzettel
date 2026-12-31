@@ -159,8 +159,16 @@ export async function extractReceipt(
     throw new ExtractionError(errorKindFromStatus(response.status));
   }
 
+  let responseText: string;
   try {
-    const payload = (await response.json()) as {
+    responseText = await response.text();
+  } catch {
+    // Connection lost (or timed out) after the headers: the receipt is fine.
+    throw new ExtractionError("network");
+  }
+
+  try {
+    const payload = JSON.parse(responseText) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     };
     const text = payload.candidates?.[0]?.content?.parts?.[0]?.text;

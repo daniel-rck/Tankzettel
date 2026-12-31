@@ -215,7 +215,7 @@ Mapped to German user messages in one place (`src/lib/gemini/errors.ts`):
 | HTTP 400 / 401 / 403 | `failed`, drain stops | "API-Key ungültig — in den Einstellungen prüfen." |
 | HTTP 404 | `failed`, drain stops | "Modell nicht gefunden — Modell-ID in den Einstellungen prüfen." |
 | HTTP 429 | stays `pending` | retry with backoff (§5), attempt counter++ |
-| network error / offline | stays `pending` | retried on `online` event |
+| network error / offline, also while the response body is loading | stays `pending` | retried on `online` event |
 | 5xx | stays `pending` | backoff retry |
 | unparsable / empty response | `failed` | "Beleg konnte nicht gelesen werden — manuell ausfüllen." |
 

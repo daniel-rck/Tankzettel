@@ -318,4 +318,18 @@ describe("scan queue state machine", () => {
       vi.useRealTimers();
     }
   });
+
+  it("connection lost while the answer is loading → stays pending", async () => {
+    const broken = new Response("", { status: 200 });
+    vi.spyOn(broken, "text").mockRejectedValue(new TypeError("network error"));
+    vi.spyOn(broken, "json").mockRejectedValue(new TypeError("network error"));
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(broken));
+
+    const job = await putJob();
+    await drainQueue();
+
+    const updated = await getJob(job.id);
+    expect(updated?.status).toBe("pending");
+    expect(updated?.attempts).toBe(0);
+  });
 });
