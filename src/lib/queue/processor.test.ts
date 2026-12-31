@@ -319,6 +319,31 @@ describe("scan queue state machine", () => {
     }
   });
 
+  it("keeps retrying the remaining jobs when the one due first was discarded", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    try {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockRejectedValueOnce(new TypeError("fetch failed")) // A: due after 30 s
+        .mockResolvedValueOnce(new Response("{}", { status: 429 })) // B: due after 2 min
+        .mockResolvedValue(geminiResponse({ total: 1 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      const a = await putJob({ createdAt: 1 });
+      const b = await putJob({ createdAt: 2 });
+      await drainQueue();
+      await deleteJob(a.id);
+
+      // A's timer fires and finds nothing to do; B still needs one of its own.
+      await vi.advanceTimersByTimeAsync(31_000);
+      await drainQueue();
+      await vi.advanceTimersByTimeAsync(120_000);
+      await vi.waitFor(async () => expect((await getJob(b.id))?.status).toBe("review"));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("connection lost while the answer is loading → stays pending", async () => {
     const broken = new Response("", { status: 200 });
     vi.spyOn(broken, "text").mockRejectedValue(new TypeError("network error"));
