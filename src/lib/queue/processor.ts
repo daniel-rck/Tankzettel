@@ -149,8 +149,12 @@ async function processJob(selected: ScanJob): Promise<ProcessOutcome> {
     } else {
       // Retryable + exhausted counts the final attempt; non-retryable
       // failures (auth/unparsable) keep the counter untouched.
-      const attempts = isRetryable(kind) ? job.attempts + 1 : job.attempts;
-      update = { status: "failed", attempts, lastError: message };
+      const exhausted = isRetryable(kind);
+      update = {
+        status: "failed",
+        attempts: exhausted ? job.attempts + 1 : job.attempts,
+        lastError: exhausted ? RETRIES_EXHAUSTED_MESSAGE : message,
+      };
       if (isConfigError(kind)) outcome = "config-error";
     }
   }

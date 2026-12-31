@@ -344,6 +344,20 @@ describe("scan queue state machine", () => {
     }
   });
 
+  it("does not promise an automatic retry once the attempts are used up", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(new Response("{}", { status: 429 })),
+    );
+
+    const job = await putJob({ attempts: 4 });
+    await drainQueue();
+
+    const updated = await getJob(job.id);
+    expect(updated?.status).toBe("failed");
+    expect(updated?.lastError).not.toContain("automatisch");
+  });
+
   it("connection lost while the answer is loading → stays pending", async () => {
     const broken = new Response("", { status: 200 });
     vi.spyOn(broken, "text").mockRejectedValue(new TypeError("network error"));

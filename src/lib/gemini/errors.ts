@@ -20,6 +20,10 @@ const USER_MESSAGES: Record<ExtractionErrorKind, string> = {
   unparsable: "Beleg konnte nicht gelesen werden — manuell ausfüllen.",
 };
 
+/** Shown once the queue has given up on a retryable error. */
+export const RETRIES_EXHAUSTED_MESSAGE =
+  "Gemini war mehrfach nicht erreichbar — später erneut versuchen oder manuell ausfüllen.";
+
 export class ExtractionError extends Error {
   readonly kind: ExtractionErrorKind;
 

@@ -217,6 +217,7 @@ Mapped to German user messages in one place (`src/lib/gemini/errors.ts`):
 | HTTP 429 | stays `pending` | retry with backoff (§5), attempt counter++ |
 | network error / offline, also while the response body is loading | stays `pending` | retried on `online` event |
 | 5xx | stays `pending` | backoff retry |
+| 429 / 5xx on the 5th attempt | `failed` | "Gemini war mehrfach nicht erreichbar — später erneut versuchen oder manuell ausfüllen." |
 | unparsable / empty response | `failed` | "Beleg konnte nicht gelesen werden — manuell ausfüllen." |
 
 `failed` jobs render as an empty review card (manual completion) with the
