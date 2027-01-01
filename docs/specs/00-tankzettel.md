@@ -347,8 +347,11 @@ All derived in `src/lib/analytics.ts` as pure, unit-tested functions over
   `Mär 26` style.
 - **Consumption** (only when ≥ 2 entries have `odometer` *and* `liters`):
   sort those by odometer ascending; `distance = last.odometer − first.odometer`;
-  `liters = Σ liters of all but the first`; Ø = `liters / distance × 100`
-  l/100 km. UI footnote: "setzt Volltanken voraus".
+  `liters = Σ liters of all but the first`, plus the fills without odometer
+  whose date lies between the first and the last reading (they were driven on
+  the same distance); Ø = `liters / distance × 100` l/100 km. A fill without
+  odometer is left out when it, or one of the two readings, has no date.
+  UI footnote: "setzt Volltanken voraus".
 - Charts: `chart.js` added via `bun add` (domain dependency per web-base
   conventions — **not** recharts). Thin `<ChartCanvas>` wrapper around a
   `canvas` ref + `Chart` instance with proper destroy-on-unmount;
@@ -419,7 +422,8 @@ in `beforeEach`. Required coverage:
 
 - `format.ts` / numeric parsing (`46,92`, `1.234,56`, garbage → null).
 - `analytics.ts` (weighted average, monthly grouping, consumption incl.
-  edge cases: missing dates, single odometer entry, zero distance).
+  edge cases: missing dates, single odometer entry, zero distance, fills
+  without odometer).
 - Queue state machine with a mocked `fetch`: pending→review happy path,
   429→backoff→retry, 403→failed, offline→stays pending.
 - CSV generation snapshot.
