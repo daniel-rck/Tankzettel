@@ -75,13 +75,47 @@ describe("computeConsumption", () => {
       makeEntry({ odometer: 10_000, liters: 40 }),
       makeEntry({ odometer: 10_500, liters: 35 }),
       makeEntry({ odometer: 11_000, liters: 45 }),
-      makeEntry({ odometer: null, liters: 50 }), // ignored
     ];
     const consumption = computeConsumption(entries);
     expect(consumption).not.toBeNull();
     expect(consumption?.distanceKm).toBe(1000);
     expect(consumption?.liters).toBe(80);
     expect(consumption?.litersPer100Km).toBeCloseTo(8, 6);
+  });
+
+  it("counts a fill without odometer between two readings", () => {
+    const entries = [
+      makeEntry({ date: "2026-03-01", odometer: 10_000, liters: 40 }),
+      makeEntry({ date: "2026-03-10", odometer: null, liters: 30 }),
+      makeEntry({ date: "2026-03-20", odometer: 11_000, liters: 45 }),
+    ];
+    const consumption = computeConsumption(entries);
+    expect(consumption?.liters).toBe(75);
+    expect(consumption?.litersPer100Km).toBeCloseTo(7.5, 6);
+  });
+
+  it("leaves out fills before the first and after the last reading", () => {
+    const entries = [
+      makeEntry({ date: "2026-02-20", odometer: null, liters: 20 }),
+      makeEntry({ date: "2026-03-01", odometer: 10_000, liters: 40 }),
+      makeEntry({ date: "2026-03-20", odometer: 11_000, liters: 45 }),
+      makeEntry({ date: "2026-03-28", odometer: null, liters: 25 }),
+    ];
+    expect(computeConsumption(entries)?.liters).toBe(45);
+  });
+
+  it("leaves out a fill it cannot place in time", () => {
+    const readings = [
+      makeEntry({ date: "2026-03-01", odometer: 10_000, liters: 40 }),
+      makeEntry({ date: "2026-03-20", odometer: 11_000, liters: 45 }),
+    ];
+    const undated = makeEntry({ date: null, odometer: null, liters: 30 });
+    expect(computeConsumption([...readings, undated])?.liters).toBe(45);
+
+    const between = makeEntry({ date: "2026-03-10", odometer: null, liters: 30 });
+    const undatedStart = makeEntry({ date: null, odometer: 10_000, liters: 40 });
+    const end = makeEntry({ date: "2026-03-20", odometer: 11_000, liters: 45 });
+    expect(computeConsumption([undatedStart, between, end])?.liters).toBe(45);
   });
 
   it("sorts by odometer, not entry order", () => {

@@ -97,6 +97,8 @@ export type Consumption = {
 /**
  * Ø consumption over entries with odometer *and* liters (assumes full tanks):
  * distance between first and last odometer, liters of all fills but the first.
+ * A fill without odometer was driven on too, so it counts when its date lies
+ * between those two readings. Without dates there is no telling, so it doesn't.
  */
 export function computeConsumption(entries: FuelEntry[]): Consumption | null {
   const usable = entries
@@ -114,6 +116,14 @@ export function computeConsumption(entries: FuelEntry[]): Consumption | null {
   const distanceKm = last.odometer - first.odometer;
   if (distanceKm <= 0) return null;
 
-  const liters = usable.slice(1).reduce((sum, entry) => sum + entry.liters, 0);
+  let liters = usable.slice(1).reduce((sum, entry) => sum + entry.liters, 0);
+  if (first.date !== null && last.date !== null) {
+    for (const entry of entries) {
+      if (entry.odometer !== null || entry.liters === null || entry.date === null) continue;
+      const between =
+        compareChronologically(first, entry) < 0 && compareChronologically(entry, last) < 0;
+      if (between) liters += entry.liters;
+    }
+  }
   return { distanceKm, liters, litersPer100Km: (liters / distanceKm) * 100 };
 }
