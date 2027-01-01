@@ -1,7 +1,12 @@
 import { getDB, notifyMutation } from "../db/db.ts";
 import type { ScanJob } from "../db/types.ts";
 import { downscale } from "../gemini/downscale.ts";
-import { ExtractionError, isConfigError, isRetryable } from "../gemini/errors.ts";
+import {
+  ExtractionError,
+  isConfigError,
+  isRetryable,
+  RETRIES_EXHAUSTED_MESSAGE,
+} from "../gemini/errors.ts";
 import { extractReceipt } from "../gemini/extract.ts";
 import { getApiKey, getModel } from "../settings.ts";
 
@@ -144,8 +149,12 @@ async function processJob(selected: ScanJob): Promise<ProcessOutcome> {
     } else {
       // Retryable + exhausted counts the final attempt; non-retryable
       // failures (auth/unparsable) keep the counter untouched.
-      const attempts = isRetryable(kind) ? job.attempts + 1 : job.attempts;
-      update = { status: "failed", attempts, lastError: message };
+      const exhausted = isRetryable(kind);
+      update = {
+        status: "failed",
+        attempts: exhausted ? job.attempts + 1 : job.attempts,
+        lastError: exhausted ? RETRIES_EXHAUSTED_MESSAGE : message,
+      };
       if (isConfigError(kind)) outcome = "config-error";
     }
   }
@@ -161,7 +170,6 @@ async function processJob(selected: ScanJob): Promise<ProcessOutcome> {
   }
   await tx.done;
   notifyMutation("scanQueue");
-  scheduleRetryTimer();
   return outcome;
 }
 
@@ -198,6 +206,9 @@ export function drainQueue(): Promise<void> {
     })
     .finally(() => {
       currentDrain = null;
+      // After every pass, not only after a processed job: when the job a timer
+      // was armed for is gone, the others in backoff still need their own.
+      scheduleRetryTimer();
       // A drainQueue() call in the microtask gap between the loop's last
       // check and this cleanup joined a pass that was already over.
       if (rerunRequested) void drainQueue();

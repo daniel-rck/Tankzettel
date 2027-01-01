@@ -20,7 +20,7 @@ Vor jedem Commit grün halten:
 
 ```bash
 bun run lint        # oxlint + oxfmt --check
-bun run typecheck   # tsc (App + SW)
+bun run typecheck   # tsc (App + SW + Worker)
 bun run test        # Vitest
 bun run build       # SPA + PWA
 ```
